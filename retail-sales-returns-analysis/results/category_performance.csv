@@ -1,0 +1,4 @@
+category,net_sales_cents,sold_units,returned_units,unit_return_rate,net_sales_rank,return_rate_rank
+Electronics,2754000,640,95,0.1484375,1,1
+Outdoor,2257650,719,34,0.04728789986091794,2,3
+Home,1467350,685,41,0.059854014598540145,3,2

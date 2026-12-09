@@ -1,0 +1,10 @@
+product_id,product_name,category,list_price_cents
+P01,USB-C hub,Electronics,3900
+P02,Wireless headphones,Electronics,6900
+P03,Webcam,Electronics,4900
+P04,Desk lamp,Home,3200
+P05,Travel mug,Home,1800
+P06,Storage basket,Home,2400
+P07,Hiking flask,Outdoor,2600
+P08,Day pack,Outdoor,4500
+P09,Camp lantern,Outdoor,3300

@@ -1,0 +1,3 @@
+database RetailAnalytics
+	compatibilityLevel: 1601
+	compatibilityMode: powerBI

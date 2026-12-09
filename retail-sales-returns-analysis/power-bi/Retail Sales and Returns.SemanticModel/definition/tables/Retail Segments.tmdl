@@ -1,0 +1,170 @@
+/// Fulfilled-order data at one row per sale month, channel and category.
+table 'Retail Segments'
+
+	/// Realized sales value before returns, in USD.
+	measure 'Gross Sales' = SUM('Retail Segments'[Gross Sales USD])
+		formatString: $#,##0.00
+		displayFolder: Sales
+
+	/// Value of returns within 30 days, assigned to the original sale month.
+	measure Refunds = SUM('Retail Segments'[Refunds USD])
+		formatString: $#,##0.00
+		displayFolder: Returns
+
+	/// Realized sales less refunds, in USD.
+	measure 'Net Sales' = SUM('Retail Segments'[Net Sales USD])
+		formatString: $#,##0.00
+		displayFolder: Sales
+
+	measure 'Sold Units' = SUM('Retail Segments'[Units Sold])
+		formatString: #,##0
+		displayFolder: Sales
+
+	measure 'Returned Units' = SUM('Retail Segments'[Units Returned])
+		formatString: #,##0
+		displayFolder: Returns
+
+	/// Total returned units divided by total sold units in the active filters.
+	measure 'Unit Return Rate' = DIVIDE([Returned Units], [Sold Units])
+		formatString: 0.0%
+		displayFolder: Returns
+
+	/// One month back, preserving category and channel filters.
+	measure 'Previous Month Net Sales' = ```
+			VAR SelectedMonth = SELECTEDVALUE('Calendar'[Month Start])
+			RETURN
+				IF(
+					NOT ISBLANK(SelectedMonth),
+					CALCULATE(
+						[Net Sales],
+						REMOVEFILTERS('Calendar'),
+						'Calendar'[Month Start] = EDATE(SelectedMonth, -1)
+					)
+				)
+			```
+		formatString: $#,##0.00
+		displayFolder: Sales
+
+	/// Net sales growth versus the prior month, blank when the prior month is unavailable.
+	measure 'Net Sales MoM' =
+			VAR PreviousSales = [Previous Month Net Sales]
+			RETURN DIVIDE([Net Sales] - PreviousSales, PreviousSales)
+		formatString: 0.0%
+		displayFolder: Sales
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column Channel
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Channel
+
+	column Category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Units Sold'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Units Sold
+
+	column 'Units Returned'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Units Returned
+
+	column 'Gross Sales USD'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: Gross Sales USD
+
+	column 'Refunds USD'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: Refunds USD
+
+	column 'Net Sales USD'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: Net Sales USD
+
+	partition 'Retail Segments' = m
+		mode: import
+		source =
+			let
+				// This snapshot matches segment_monthly.csv in the retail project.
+				CsvLines = {
+						"month_start,channel,category,sold_units,returned_units,gross_sales_cents,refund_cents,net_sales_cents",
+						"2026-01-01,Online,Electronics,43,8,227700,36200,191500",
+						"2026-01-01,Online,Home,43,6,99350,14000,85350",
+						"2026-01-01,Online,Outdoor,37,1,125950,3050,122900",
+						"2026-01-01,Store,Electronics,46,10,249150,49250,199900",
+						"2026-01-01,Store,Home,46,3,107100,6650,100450",
+						"2026-01-01,Store,Outdoor,68,5,216550,16800,199750",
+						"2026-02-01,Online,Electronics,50,7,254500,33300,221200",
+						"2026-02-01,Online,Home,38,5,85650,13050,72600",
+						"2026-02-01,Online,Outdoor,49,2,176050,6850,169200",
+						"2026-02-01,Store,Electronics,50,3,240500,11200,229300",
+						"2026-02-01,Store,Home,51,2,122700,5350,117350",
+						"2026-02-01,Store,Outdoor,35,3,114650,9200,105450",
+						"2026-03-01,Online,Electronics,45,3,233500,13200,220300",
+						"2026-03-01,Online,Home,48,5,114100,12750,101350",
+						"2026-03-01,Online,Outdoor,38,3,114400,9650,104750",
+						"2026-03-01,Store,Electronics,46,8,213900,37700,176200",
+						"2026-03-01,Store,Home,79,2,174750,2850,171900",
+						"2026-03-01,Store,Outdoor,82,4,262950,9900,253050",
+						"2026-04-01,Online,Electronics,53,8,258450,36450,222000",
+						"2026-04-01,Online,Home,35,5,76500,10900,65600",
+						"2026-04-01,Online,Outdoor,56,3,177350,11100,166250",
+						"2026-04-01,Store,Electronics,52,5,272300,27000,245300",
+						"2026-04-01,Store,Home,69,3,164600,4650,159950",
+						"2026-04-01,Store,Outdoor,80,2,267650,5400,262250",
+						"2026-05-01,Online,Electronics,65,11,312500,50650,261850",
+						"2026-05-01,Online,Home,57,3,133050,7400,125650",
+						"2026-05-01,Online,Outdoor,72,1,233250,2600,230650",
+						"2026-05-01,Store,Electronics,65,7,335500,42050,293450",
+						"2026-05-01,Store,Home,53,3,118850,6900,111950",
+						"2026-05-01,Store,Outdoor,61,3,196850,8950,187900",
+						"2026-06-01,Online,Electronics,78,17,388450,93050,295400",
+						"2026-06-01,Online,Home,90,3,190850,7450,183400",
+						"2026-06-01,Online,Outdoor,85,5,293750,15050,278700",
+						"2026-06-01,Store,Electronics,47,8,229550,31950,197600",
+						"2026-06-01,Store,Home,76,1,174200,2400,171800",
+						"2026-06-01,Store,Outdoor,56,2,184100,7300,176800"
+				},
+				Source = Csv.Document(
+					Text.ToBinary(Text.Combine(CsvLines, "#(lf)")),
+					[Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				),
+				WithHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Typed = Table.TransformColumnTypes(WithHeaders, {
+					{"month_start", type date}, {"channel", type text}, {"category", type text},
+					{"sold_units", Int64.Type}, {"returned_units", Int64.Type},
+					{"gross_sales_cents", Int64.Type}, {"refund_cents", Int64.Type}, {"net_sales_cents", Int64.Type}
+				}, "en-US"),
+				InDollars = Table.TransformColumns(Typed, {
+					{"gross_sales_cents", each _ / 100, Currency.Type},
+					{"refund_cents", each _ / 100, Currency.Type},
+					{"net_sales_cents", each _ / 100, Currency.Type}
+				}),
+				Final = Table.RenameColumns(InDollars, {
+					{"month_start", "Month Start"}, {"channel", "Channel"}, {"category", "Category"},
+					{"sold_units", "Units Sold"}, {"returned_units", "Units Returned"},
+					{"gross_sales_cents", "Gross Sales USD"}, {"refund_cents", "Refunds USD"},
+					{"net_sales_cents", "Net Sales USD"}
+				})
+			in
+				Final

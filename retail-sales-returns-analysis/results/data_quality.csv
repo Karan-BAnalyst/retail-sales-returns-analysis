@@ -1,0 +1,12 @@
+check,row_count
+sales_raw,1298
+sales_loaded,1283
+sales_duplicate,12
+sales_invalid,3
+sales_conflict,0
+sales_cancelled_loaded,86
+returns_raw,176
+returns_loaded,170
+returns_duplicate,4
+returns_invalid,2
+returns_conflict,0

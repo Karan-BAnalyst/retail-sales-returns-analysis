@@ -1,0 +1,14 @@
+relationship a1e5679d-4d71-4ca5-ab2a-dba6ee7e9f67
+	fromColumn: 'Retail Segments'.'Month Start'
+	toColumn: Calendar.Date
+	crossFilteringBehavior: oneDirection
+
+relationship 5f7c37d0-eedf-478e-9a40-3d8d38a16b62
+	fromColumn: 'Retail Segments'.Category
+	toColumn: 'Product Category'.Category
+	crossFilteringBehavior: oneDirection
+
+relationship bbe7b02a-e7a9-48fb-ae16-98c2487a1604
+	fromColumn: 'Retail Segments'.Channel
+	toColumn: 'Sales Channel'.Channel
+	crossFilteringBehavior: oneDirection

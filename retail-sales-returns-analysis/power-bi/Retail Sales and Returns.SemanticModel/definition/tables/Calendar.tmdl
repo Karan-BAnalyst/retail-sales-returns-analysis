@@ -1,0 +1,39 @@
+table Calendar
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Month Label'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Month Start'
+		sourceColumn: Month Label
+
+	partition Calendar = m
+		mode: import
+		source =
+			let
+				SalesMonths = #"Retail Segments"[Month Start],
+				FirstDate = List.Min(SalesMonths),
+				LastDate = Date.EndOfMonth(List.Max(SalesMonths)),
+				Dates = List.Dates(FirstDate, Duration.Days(LastDate - FirstDate) + 1, #duration(1, 0, 0, 0)),
+				AsTable = Table.FromColumns({Dates}, {"Date"}),
+				TypedDate = Table.TransformColumnTypes(AsTable, {{"Date", type date}}),
+				MonthStart = Table.AddColumn(TypedDate, "Month Start", each Date.StartOfMonth([Date]), type date),
+				MonthLabel = Table.AddColumn(MonthStart, "Month Label",
+					each Date.ToText([Date], [Format = "MMM yyyy", Culture = "en-US"]), type text)
+			in
+				MonthLabel

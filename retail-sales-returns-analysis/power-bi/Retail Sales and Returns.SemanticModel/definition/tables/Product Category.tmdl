@@ -1,0 +1,16 @@
+table 'Product Category'
+
+	column Category
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition 'Product Category' = m
+		mode: import
+		source =
+			let
+				Categories = Table.SelectColumns(#"Retail Segments", {"Category"}),
+				DistinctCategories = Table.Distinct(Categories)
+			in
+				DistinctCategories

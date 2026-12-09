@@ -1,0 +1,16 @@
+table 'Sales Channel'
+
+	column Channel
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Channel
+
+	partition 'Sales Channel' = m
+		mode: import
+		source =
+			let
+				Channels = Table.SelectColumns(#"Retail Segments", {"Channel"}),
+				DistinctChannels = Table.Distinct(Channels)
+			in
+				DistinctChannels
